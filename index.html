@@ -225,7 +225,7 @@ input,select{font-size:16px!important}input{-webkit-user-select:text!important;u
 </div></section>
 
 <div id="lob" hidden role="dialog" aria-modal="true" aria-labelledby="lt"><div><h2 id="lt"></h2><div id="lw"><button class="btn" id="w0">Sunt David</button><button class="btn" id="w1">Sunt Aaron</button></div><ul id="ls"></ul><button class="btn mic" id="m1"></button><p id="lh"></p><button class="btn" id="lq">Renunță</button></div></div>
-<div class="dlg" id="fam" hidden role="dialog" aria-modal="true" aria-labelledby="ft"><div><h2 id="ft">Cod de familie</h2><p id="fv"></p><p id="fh"></p><button class="btn" id="fcopy">Copiază codul</button><input type="text" id="fi2" aria-label="Cod nou" placeholder="abcd 1234 …" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p id="fm" role="status"></p><div class="row"><button class="btn" id="fsave">Folosește codul</button><button class="btn" id="fx">Închide</button></div></div></div>
+<div class="dlg" id="fam" hidden role="dialog" aria-modal="true" aria-labelledby="ft"><div><h2 id="ft">Cod de familie</h2><p id="fv"></p><p id="fh"></p><button class="btn" id="fcopy">Copiază linkul pentru iPad</button><input type="text" id="fi2" aria-label="Cod nou" placeholder="cuvânt cuvânt cuvânt 1234" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p id="fm" role="status"></p><div class="row"><button class="btn" id="fsave">Folosește codul</button><button class="btn" id="fx">Închide</button></div></div></div>
 <div class="dlg" id="ghid" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div><canvas id="gc" aria-hidden="true"></canvas><div id="gr"><h2 id="gt"></h2><div id="gl"><div id="gb"></div><p id="gx"></p></div><div id="gd" aria-hidden="true"></div><p id="gv" role="status"></p><div class="row"><button class="btn" id="gp">◀ Înapoi</button><button class="btn" id="gn"></button></div><div class="row"><button class="btn" id="gs">🔊 Ascultă</button><button class="btn" id="gla">Română</button><button class="btn" id="gq">Închide</button></div></div></div></div>
 <div class="dlg" id="trof" hidden role="dialog" aria-modal="true" aria-labelledby="trh"><div><h2 id="trh">Medaliile voastre</h2><p id="trn"></p><ul id="trl"></ul><button class="btn" id="trx">Închide</button></div></div>
 <div class="dlg" id="quiz" hidden role="dialog" aria-modal="true" aria-labelledby="qt"><div><p id="qk"></p><p id="qt"></p><button class="btn" id="qs"></button><div id="qb"></div><p id="qr" role="status"></p><button class="btn" id="qn" hidden></button><button class="btn" id="qx"></button></div></div>
@@ -2578,19 +2578,47 @@ const enc = (c) => {
   }
   return u;
 };
-/* codul de familie: aceleasi 24 de semne pe toate dispozitivele */
-const fcode = (t) => {
-  const m = /f=([0-9a-f]{24})\b/i.exec(t) || /^([0-9a-f]{24})$/i.exec(String(t).replace(/[^0-9a-z]/gi, ""));
-  return m ? m[1].toLowerCase() : "";
-};
-const FBASE = "", WEB = !FBASE, FAMILY = (() => {
-  const h = fcode(location.hash);
-  if (h) ls.set("jfam", h);
-  return h || fcode(ls.get("jfam", "")) || FBASE;
+/* codul de familie: trei cuvinte si patru cifre, aceleasi pe toate dispozitivele; codurile vechi de 24 de semne merg in continuare */
+const FW = "albina ananas arici avion balena banana barca biscuit bomboana broasca brad bujor bufnita caine calut camila capsuna carte castel castor cerb ceas cireasa ciocolata clopot cocos comoara corabie coroana covrig crab creion cuib curcubeu dans delfin desert dovleac dragon elefant elicopter erou fazan flaut floare fluture foca fotbal fulg furnica ghinda girafa gogoasa greier harta hipopotam iarba iepure inel insula jaguar jucarie koala lalea lama lampa lacusta leu limonada lopata lumina lup magar maimuta mare masina melc miere minge morcov munte muzica nisip nor nuca oaie orez padure palarie panda papagal para pepene perna peste pian piatra pinguin pirat ploaie pod porumb portocala poveste prajitura pui racheta rama rechin robot roata sanie scoica scut soare sport stea struguri tabla tigru tobogan toba tort tren trompeta tunel urs vapor".split(" ");
+const fnorm = (t) => {
+  const m = /[#&]f=([^&\s]+)/.exec(t);
+  return (m ? m[1] : String(t)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}, fcode = (t) => {
+  const n = fnorm(t), o = n.replace(/ /g, "");
+  if (/^[0-9a-f]{24}$/.test(o)) return o;
+  const m = /^([a-z]+) ([a-z]+) ([a-z]+) ?(\d{4})$/.exec(n);
+  return m && m.slice(1, 4).every((w) => FW.includes(w)) ? m.slice(1).join("-") : "";
+}, fbad = (t) => (fnorm(t).match(/[a-z]+/g) || []).find((w) => !FW.includes(w));
+const FBASE = "", WEB = !FBASE, FHOME = "https://lionmaos.github.io/jurasic/", FAMILY = (() => {
+  /* iconita de pe iPad porneste mereu cu linkul ei: un cod din link se ia o singura data */
+  const h = /[#&]f=/.test(location.hash) ? fcode(location.hash) : "", used = ls.get("jfh", []), now = fcode(ls.get("jfam", ""));
+  if (h && (!now || !used.includes(h))) {
+    ls.set("jfam", h);
+    ls.set("jfh", used.concat(h).slice(-20));
+    return h;
+  }
+  return now || h || FBASE;
 })();
-addEventListener("hashchange", () => fcode(location.hash) && fcode(location.hash) !== FAMILY && location.reload());
+/* codul scurt e trecut de multe ori prin hash, ca sa nu poata fi ghicit prin incercari */
+const FSEED = (() => {
+  if (!FAMILY || /^[0-9a-f]{24}$/.test(FAMILY)) return FAMILY;
+  const c = ls.get("jfk", null);
+  if (c && c.f === FAMILY && /^[0-9a-f]{64}$/.test(c.s)) return c.s;
+  const t = new TextEncoder().encode("jurasic-cod:" + FAMILY);
+  let h = nacl.hash(t);
+  const b = new Uint8Array(64 + t.length);
+  b.set(t, 64);
+  for (let i = 0; i < 12e3; i++) {
+    b.set(h);
+    h = nacl.hash(b);
+  }
+  const s = [...h.slice(0, 32)].map((x) => ("0" + x.toString(16)).slice(-2)).join("");
+  ls.set("jfk", { f: FAMILY, s });
+  return s;
+})();
+addEventListener("hashchange", () => /[#&]f=/.test(location.hash) && fcode(location.hash) && fcode(location.hash) !== FAMILY && location.reload());
 const fshow = () => {
-  $("fv").textContent = FAMILY ? FAMILY.replace(/(.{4})(?=.)/g, "$1 ") : "";
+  $("fv").textContent = /-/.test(FAMILY) ? FAMILY.replace(/-/g, " ") : FAMILY.replace(/(.{4})(?=.)/g, "$1 ");
   $("fcopy").hidden = !FAMILY;
   $("fh").textContent = FAMILY ? "Dispozitivele cu același cod se găsesc între ele. Nu îl trimite nimănui din afara familiei." : "Scrie codul de familie. Îl găsești în aplicația de pe Android, la „De la distanță”, apoi „Cod de familie”.";
 };
@@ -2602,7 +2630,7 @@ $("fbtn").onclick = () => {
 };
 $("fx").onclick = () => $("fam").hidden = true;
 $("fcopy").onclick = async () => {
-  const t = WEB && /^https?:$/.test(location.protocol) ? location.href.split("#")[0] + "#f=" + FAMILY : FAMILY;
+  const t = FHOME + "#f=" + FAMILY;
   let ok = false;
   try {
     await navigator.clipboard.writeText(t);
@@ -2622,7 +2650,10 @@ $("fcopy").onclick = async () => {
 };
 $("fsave").onclick = () => {
   const c = fcode($("fi2").value);
-  if (!c) return $("fm").textContent = "Codul are 24 de semne: cifre și litere de la a la f.";
+  if (!c) {
+    const x = fbad($("fi2").value);
+    return $("fm").textContent = x ? "Cuvântul „" + x + "” nu e bun. Verifică literele." : "Codul are trei cuvinte și patru cifre.";
+  }
   if (!ls.set("jfam", c)) return $("fm").textContent = "Nu pot salva codul pe acest dispozitiv.";
   if (location.hash) history.replaceState(null, "", "#f=" + c);
   location.reload();
@@ -2637,7 +2668,7 @@ if (WEB && location.protocol === "https:" && navigator.serviceWorker) navigator.
 });
 const link = (() => {
   const URLS = window.BROKERS || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"], TE = new TextEncoder(), TD = new TextDecoder();
-  const hash = nacl.hash(TE.encode("jurasic:" + FAMILY)), KEY = hash.slice(0, 32), TOPIC = "jurasic/" + [...hash.slice(32, 46)].map((b) => ("0" + b.toString(16)).slice(-2)).join("") + "/";
+  const hash = nacl.hash(TE.encode("jurasic:" + FSEED)), KEY = hash.slice(0, 32), TOPIC = "jurasic/" + [...hash.slice(32, 46)].map((b) => ("0" + b.toString(16)).slice(-2)).join("") + "/";
   const rid = (n) => [...nacl.randomBytes(n)].map((b) => "abcdefghijklmnopqrstuvwxyz234567"[b & 31]).join(""), now = () => performance.now();
   let role = -1, sid = "", peer = "", heard = 0, busy2 = -1e9, socks = [], pc = null, dc = null, tm = 0, tick = 0, txq = [], txn = 0, rxn = 0, hold = /* @__PURE__ */ new Map(), part = [];
   const L = { up: false, hello: {}, onup() {
@@ -4880,13 +4911,14 @@ const EX = {
   "Microfon pornit. Vorbește!": "Microphone on. Talk!", "Pornește microfonul, ca să vorbiți": "Turn on the microphone to talk", "Oprește microfonul": "Turn off the microphone", "Pornește microfonul": "Turn on the microphone", "Microfonul nu merge din acest fel de deschidere. Deschide fișierul în Chrome.": "The microphone does not work when opened this way. Open the file in Chrome.", "Microfonul nu e permis. Permite-l în Chrome pentru această pagină.": "The microphone is not allowed. Allow it in Chrome for this page.", "Nu găsesc microfonul.": "I can't find the microphone.",
   "Acest browser nu poate citi. Pune o cheie Gemini la Setări voce.": "This browser can't read aloud. Add a Gemini key in Voice settings.", "Salvat pe acest dispozitiv.": "Saved on this device.", "Nu pot salva aici. Cheile merg doar până închizi pagina.": "I can't save here. The keys only work until you close the page.", "Pune întâi o cheie.": "Add a key first.", "Cheile au fost șterse.": "The keys were deleted.",
   "Dinozaurii noi rămân doar până închizi pagina.": "New dinosaurs only stay until you close the page.", "Se încarcă poza…": "Loading the picture…", "Gata! Îi poți schimba numele mai jos.": "Done! You can change its name below.", "Poza e adăugată, dar nu am putut scoate fundalul.": "Picture added, but I could not remove the background.", "Nu pot citi poza. Încearcă un JPG sau PNG.": "I can't read the picture. Try a JPG or PNG.", "Prea mult, ar dispărea dinozaurul.": "Too much, the dinosaur would disappear.", "Răget adăugat și salvat.": "Roar added and saved.", "Nu pot citi sunetul.": "I can't read this sound.",
-  "🔑 Cod de familie": "🔑 Family code", "Cod de familie": "Family code", "Cod nou": "New code", "Copiază codul": "Copy the code", "Folosește codul": "Use this code", "Am înțeles": "Got it", "Copiat.": "Copied.", "Nu pot copia. Scrie codul de mână.": "I can't copy. Type the code by hand.",
+  "🔑 Cod de familie": "🔑 Family code", "Cod de familie": "Family code", "Cod nou": "New code", "Copiază linkul pentru iPad": "Copy the iPad link", "Folosește codul": "Use this code", "Am înțeles": "Got it", "Copiat.": "Copied.", "Nu pot copia. Scrie codul de mână.": "I can't copy. Type the code by hand.",
   "Dispozitivele cu același cod se găsesc între ele. Nu îl trimite nimănui din afara familiei.": "Devices with the same code find each other. Do not send it to anyone outside the family.", "Scrie codul de familie. Îl găsești în aplicația de pe Android, la „De la distanță”, apoi „Cod de familie”.": "Enter the family code. You can find it in the Android app under “Online”, then “Family code”.",
-  "Codul are 24 de semne: cifre și litere de la a la f.": "The code has 24 characters: digits and letters from a to f.", "Nu pot salva codul pe acest dispozitiv.": "I can't save the code on this device.", "Lipsește codul de familie. Apasă „Cod de familie”.": "The family code is missing. Press “Family code”.", "Pune jocul pe ecran: apasă Partajează, apoi „Adaugă pe ecranul principal”.": "Put the game on your screen: tap Share, then “Add to Home Screen”.",
+  "Codul are trei cuvinte și patru cifre.": "The code has three words and four digits.", "Nu pot salva codul pe acest dispozitiv.": "I can't save the code on this device.", "Lipsește codul de familie. Apasă „Cod de familie”.": "The family code is missing. Press “Family code”.", "Pune jocul pe ecran: apasă Partajează, apoi „Adaugă pe ecranul principal”.": "Put the game on your screen: tap Share, then “Add to Home Screen”.",
   "Microfonul nu e permis. Permite-l din Configurări, la Safari, apoi Microfon.": "The microphone is not allowed. Allow it in Settings, under Safari, then Microphone.", "Microfonul merge doar din linkul jocului, deschis în Safari.": "The microphone only works from the game's link, opened in Safari.",
   "Ce voce citește": "Which voice reads", "Doar vocea frumoasă, cu cheie": "Only the nice voice, with a key", "Și vocea robotică, când cea frumoasă nu merge": "Also the robot voice, when the nice one fails", "Fără voce": "No voice", "Se aplică la povești, la quiz și la ghid.": "Used for the stories, the quiz and the guide.", "Vocea robotică e oprită.": "The robot voice is off.",
   "o stea": "1 star"
 }, RX = [
+  [/^Cuvântul „(.+)” nu e bun\. Verifică literele\.$/, "The word “$1” is not right. Check the letters."],
   [/^Runda (\d+)$/, "Round $1"], [/^Dinozaur (\d+)$/, "Dinosaur $1"], [/^⭐ (\d+) · Medalii$/, "⭐ $1 · Medals"], [/^(David|Aaron) · (.+)$/, "$1 · $2"],
   [/^Atac de temut: (.+)$/, "Best attack: $1"], [/^Răget special: (.+)$/, "Special roar: $1"], [/^(Smarald|Foc|Gheață|Mov|Umbră|Auriu) (\d+)⭐$/, "$1 $2⭐"],
   [/^Mai ai nevoie de (\d+) ⭐ pentru (.+)\.$/, "You need $1 more ⭐ for $2."], [/^Deblochezi culoarea (.+) cu (\d+) stele\? O poți folosi la toți dinozaurii\.$/, "Unlock $1 for $2 stars? You can use it on all your dinosaurs."],
