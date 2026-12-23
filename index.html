@@ -99,7 +99,7 @@ summary{cursor:pointer;color:var(--dim);font-weight:600;min-height:32px}
 #vset p{font-size:14px;color:#6d6040;margin:4px 0 0}#vset a{color:#1f5a41}
 #vset .row{flex-wrap:wrap}#vset .row>*{flex:1 1 150px}#vmsg{color:#8a3b12!important;font-weight:600}
 #asay{font-size:20px;padding:12px 24px;min-height:54px}
-#avm{margin:8px 0 0;color:#8a3b12}#avm:empty{display:none}
+#gv{margin:8px 0 0;font-size:13px;color:#ffd98a;white-space:pre-line}#gv:empty{display:none}#avm{white-space:pre-line;margin:8px 0 0;color:#8a3b12}#avm:empty{display:none}
 @media (min-width:820px){#acols{grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr}#acols>div:nth-child(2){grid-column:2;grid-row:1/3}#asz{grid-column:1}}
 
 /* doi jucători */
@@ -226,7 +226,7 @@ input,select{font-size:16px!important}input{-webkit-user-select:text!important;u
 
 <div id="lob" hidden role="dialog" aria-modal="true" aria-labelledby="lt"><div><h2 id="lt"></h2><div id="lw"><button class="btn" id="w0">Sunt David</button><button class="btn" id="w1">Sunt Aaron</button></div><ul id="ls"></ul><button class="btn mic" id="m1"></button><p id="lh"></p><button class="btn" id="lq">Renunță</button></div></div>
 <div class="dlg" id="fam" hidden role="dialog" aria-modal="true" aria-labelledby="ft"><div><h2 id="ft">Cod de familie</h2><p id="fv"></p><p id="fh"></p><button class="btn" id="fcopy">Copiază codul</button><input type="text" id="fi2" aria-label="Cod nou" placeholder="abcd 1234 …" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p id="fm" role="status"></p><div class="row"><button class="btn" id="fsave">Folosește codul</button><button class="btn" id="fx">Închide</button></div></div></div>
-<div class="dlg" id="ghid" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div><canvas id="gc" aria-hidden="true"></canvas><div id="gr"><h2 id="gt"></h2><div id="gl"><div id="gb"></div><p id="gx"></p></div><div id="gd" aria-hidden="true"></div><div class="row"><button class="btn" id="gp">◀ Înapoi</button><button class="btn" id="gn"></button></div><div class="row"><button class="btn" id="gs">🔊 Ascultă</button><button class="btn" id="gla">Română</button><button class="btn" id="gq">Închide</button></div></div></div></div>
+<div class="dlg" id="ghid" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div><canvas id="gc" aria-hidden="true"></canvas><div id="gr"><h2 id="gt"></h2><div id="gl"><div id="gb"></div><p id="gx"></p></div><div id="gd" aria-hidden="true"></div><p id="gv" role="status"></p><div class="row"><button class="btn" id="gp">◀ Înapoi</button><button class="btn" id="gn"></button></div><div class="row"><button class="btn" id="gs">🔊 Ascultă</button><button class="btn" id="gla">Română</button><button class="btn" id="gq">Închide</button></div></div></div></div>
 <div class="dlg" id="trof" hidden role="dialog" aria-modal="true" aria-labelledby="trh"><div><h2 id="trh">Medaliile voastre</h2><p id="trn"></p><ul id="trl"></ul><button class="btn" id="trx">Închide</button></div></div>
 <div class="dlg" id="quiz" hidden role="dialog" aria-modal="true" aria-labelledby="qt"><div><p id="qk"></p><p id="qt"></p><button class="btn" id="qs"></button><div id="qb"></div><p id="qr" role="status"></p><button class="btn" id="qn" hidden></button><button class="btn" id="qx"></button></div></div>
 <section id="album" hidden><div class="in">
@@ -236,6 +236,7 @@ input,select{font-size:16px!important}input{-webkit-user-select:text!important;u
 <div><h2 id="an"></h2><p id="ak"></p><p id="at"></p><dl id="af"></dl><div class="row" id="lang" role="group" aria-label="Limba"><button class="btn" data-l="ro">Română</button><button class="btn" data-l="en">English</button></div>
 <button class="btn main" id="asay">Citește-mi</button><button class="btn" id="aquiz">Quiz ⭐</button><p id="avm" role="status"></p>
 <details id="vset"><summary>Setări voce (pentru părinți)</summary>
+<label for="vr">Ce voce citește</label><select id="vr"><option value="k">Doar vocea frumoasă, cu cheie</option><option value="r">Și vocea robotică, când cea frumoasă nu merge</option><option value="0">Fără voce</option></select><p>Se aplică la povești, la quiz și la ghid.</p>
 <label for="kg">Cheie Gemini</label><input type="password" id="kg" autocomplete="off" spellcheck="false"><p>O faci pe aistudio.google.com/apikey</p>
 <label for="kq">Cheie Groq</label><input type="password" id="kq" autocomplete="off" spellcheck="false"><p>O faci pe console.groq.com/keys. Groq citește poveștile în engleză. În română intră doar ca rezervă și are accent.</p>
 <label for="vv">Povestitorul</label><select id="vv"><option value="Sulafat">Sulafat, caldă</option><option value="Vindemiatrix">Vindemiatrix, blândă</option><option value="Achird">Achird, prietenoasă</option><option value="Despina">Despina, lină</option></select>
@@ -4021,6 +4022,10 @@ function hush() {
   } catch (x) {
   }
   $("asay").textContent = IDLE();
+  if (sayB) {
+    sayB.textContent = sayT;
+    sayB = null;
+  }
 }
 const story = (d, l) => {
   const f = info(d, l);
@@ -4112,6 +4117,46 @@ function device(text, msg) {
   $("asay").textContent = lang === "en" ? "Stop" : "Oprește";
   S.speak(u);
 }
+/* felul vocii: "k" doar cea cu cheie, "r" si cea robotica la nevoie, "0" fara voce */
+const vmode = () => ["k", "r", "0"].includes(vk.r) ? vk.r : vk.g || vk.q ? "k" : "r", cansay = () => vmode() !== "0" && !!(vk.g || vk.q || vmode() === "r" && window.speechSynthesis);
+const vfail = (er) => (er.join(" ") || "Pune întâi o cheie.") + "\nVocea robotică e oprită.";
+let sayB = null, sayT = "";
+async function tell(text, b, note) {
+  if (sayB === b) return hush();
+  hush();
+  note("");
+  if (!cansay()) return;
+  audio();
+  const my = tok, l = lang, er = [], stop = l === "en" ? "⏹ Stop" : "⏹ Oprește";
+  sayB = b;
+  sayT = b.textContent;
+  b.textContent = "⏳ …";
+  for (const e of l === "en" ? ["q", "g"] : ["g", "q"]) {
+    try {
+      const v = await voice(e, text, l);
+      if (my !== tok) return;
+      if (v) {
+        await play(v, my);
+        if (my === tok) b.textContent = stop;
+        return;
+      }
+    } catch (x) {
+      if (my !== tok) return;
+      er.push(why(ENG[e][0], x));
+    }
+  }
+  if (vmode() !== "r" || !window.speechSynthesis) {
+    hush();
+    return note(vfail(er));
+  }
+  b.textContent = stop;
+  device(text);
+  $("asay").textContent = IDLE();
+}
+const vui = () => {
+  $("asay").hidden = !cansay() && vmode() === "0";
+  $("vr").value = vmode();
+};
 $("asay").onclick = async () => {
   if ($("asay").textContent !== IDLE()) return hush();
   hush();
@@ -4132,6 +4177,10 @@ $("asay").onclick = async () => {
       if (my !== tok) return;
       er.push(why(ENG[e][0], x));
     }
+  }
+  if (vmode() !== "r") {
+    hush();
+    return $("avm").textContent = vfail(er);
   }
   device(text, er.join(" "));
 };
@@ -4159,11 +4208,6 @@ function quiz(l) {
   $("quiz").hidden = false;
   ask();
 }
-const qsay = (t) => {
-  hush();
-  device(t);
-  $("asay").textContent = IDLE();
-};
 function ask() {
   const en = lang === "en", q2 = qz.l[qz.i];
   $("qb").innerHTML = "";
@@ -4179,13 +4223,14 @@ function ask() {
     return;
   }
   const [k, j] = q2, e = QZ[k][j], t = e[en ? 2 : 0], a = e[en ? 3 : 1];
-  $("qs").hidden = !window.speechSynthesis;
+  $("qs").hidden = !cansay();
   $("qs").textContent = en ? "🔊 Read the question" : "🔊 Citește întrebarea";
   $("qx").textContent = en ? "Stop" : "Renunță";
   $("qk").textContent = (k === "Puiul" && en ? "Baby raptor" : k) + " · " + (qz.i + 1) + "/" + qz.l.length;
   $("qt").textContent = t;
-  const m = mix([0, 1, 2]);
-  $("qs").onclick = () => qsay(t + " " + m.map((i) => a[i]).join(". ") + ".");
+  /* ordinea ramane aceeasi la fiecare intrebare, ca vocea salvata sa se potriveasca */
+  const m = [[0, 1, 2], [1, 0, 2], [2, 1, 0], [0, 2, 1], [1, 2, 0], [2, 0, 1]][([...k].reduce((h, c) => h + c.charCodeAt(0), 0) + j * 5) % 6];
+  $("qs").onclick = () => tell(t + " " + m.map((i) => a[i]).join(". ") + ".", $("qs"), (x) => $("qn").hidden && ($("qr").textContent = x));
   for (const i of m) {
     const b = document.createElement("button");
     b.className = "btn";
@@ -4246,13 +4291,10 @@ const GHID = [
 const GHEN = [["Move!", "Press the arrows to walk forwards and backwards."], ["Bite!", "Get close and press the red button."], ["Tail swipe!", "Your tail hits harder, but it is slower."], ["Charge!", "Run straight at the other dinosaur."], ["Jump!", "Jump over the fire waves, or over the other dinosaur."], ["Block!", "Hold your finger on the shield when someone hits you."], ["Dodge!", "Press it just when the hit is coming, and you escape!"], ["Special roar!", "When the button glows, press it! Every dinosaur has a different power."], ["Look up here!", "Green is your life. Blue is your energy. When the yellow bar is full, you can roar."], ["Get the apple!", "Apples fall in the jungle. Grab one and you get some life back."], ["Leave the circle!", "When you see a red circle on the ground, move away quickly."], ["Help your brother!", "When you play as a team and your brother falls, stand next to him. He will get up again!"]];
 const gen = () => lang === "en", GT = { bars: [["Viață", "Energie", "Răget"], ["Life", "Energy", "Roar"]] };
 let gi = 0, g0 = 0, graf = 0, gA = null, gB = null;
-const gsay = (t) => {
-  if (!window.speechSynthesis) return;
-  hush();
-  device(t);
-  $("asay").textContent = IDLE();
-};
+let gwait = 0;
+const gsay = () => tell($("gt").textContent + " " + $("gx").textContent, $("gs"), (x) => $("gv").textContent = x);
 function gstep(i, talk2) {
+  hush();
   gi = clamp(i, 0, GHID.length - 1);
   const k = GHID[gi][0], [t, x] = gen() ? GHEN[gi] : GHID[gi].slice(1), en = gen();
   g0 = performance.now();
@@ -4275,8 +4317,11 @@ function gstep(i, talk2) {
   $("gq").textContent = en ? "Close" : "Închide";
   $("gla").textContent = en ? "Română" : "English";
   $("ghid").lang = lang;
-  $("gs").hidden = !window.speechSynthesis;
-  if (talk2) gsay(t + " " + x);
+  $("gs").hidden = !cansay();
+  $("gv").textContent = "";
+  /* o mica pauza, ca trecerea rapida prin pasi sa nu consume cheia */
+  clearTimeout(gwait);
+  if (talk2) gwait = setTimeout(() => !$("ghid").hidden && !sayB && gsay(), 700);
 }
 function guide() {
   const by = (k, n) => D.find((d) => d.id === k) || D[n % D.length];
@@ -4515,17 +4560,31 @@ $("gbtn").onclick = guide;
 $("gq").onclick = gend;
 $("gp").onclick = () => gstep(gi - 1, true);
 $("gn").onclick = () => gi === GHID.length - 1 ? gend() : gstep(gi + 1, true);
-$("gs").onclick = () => gsay($("gt").textContent + " " + $("gx").textContent);
+$("gs").onclick = () => {
+  clearTimeout(gwait);
+  gsay();
+};
 $("gla").onclick = () => switchLang(gen() ? "ro" : "en");
 $("kg").value = vk.g;
 $("kq").value = vk.q;
 $("vv").value = vk.v;
 const vread = () => {
-  vk = { g: $("kg").value.trim(), q: $("kq").value.trim(), v: $("vv").value };
+  vk = { g: $("kg").value.trim(), q: $("kq").value.trim(), v: $("vv").value, r: vk.r };
   return ls.set("jvoce", vk);
 };
-$("vsave").onclick = () => $("vmsg").textContent = vread() ? "Salvat pe acest dispozitiv." : "Nu pot salva aici. Cheile merg doar până închizi pagina.";
+$("vsave").onclick = () => {
+  $("vmsg").textContent = vread() ? "Salvat pe acest dispozitiv." : "Nu pot salva aici. Cheile merg doar până închizi pagina.";
+  vui();
+};
 $("vv").onchange = vread;
+$("vr").onchange = () => {
+  hush();
+  vk.r = $("vr").value;
+  $("vmsg").textContent = vread() ? "Salvat pe acest dispozitiv." : "";
+  $("avm").textContent = "";
+  vui();
+};
+vui();
 for (const [id, e] of [["vtg", "g"], ["vtq", "q"]]) $(id).onclick = async () => {
   hush();
   audio();
@@ -4576,7 +4635,9 @@ setLang(lang);
 $("asay").textContent = IDLE();
 $("vdel").onclick = () => {
   $("kg").value = $("kq").value = "";
+  if (vk.r === "k") delete vk.r;
   vread();
+  vui();
   $("vmsg").textContent = "Cheile au fost șterse.";
 };
 function heroLoop(now) {
@@ -4823,6 +4884,7 @@ const EX = {
   "Dispozitivele cu același cod se găsesc între ele. Nu îl trimite nimănui din afara familiei.": "Devices with the same code find each other. Do not send it to anyone outside the family.", "Scrie codul de familie. Îl găsești în aplicația de pe Android, la „De la distanță”, apoi „Cod de familie”.": "Enter the family code. You can find it in the Android app under “Online”, then “Family code”.",
   "Codul are 24 de semne: cifre și litere de la a la f.": "The code has 24 characters: digits and letters from a to f.", "Nu pot salva codul pe acest dispozitiv.": "I can't save the code on this device.", "Lipsește codul de familie. Apasă „Cod de familie”.": "The family code is missing. Press “Family code”.", "Pune jocul pe ecran: apasă Partajează, apoi „Adaugă pe ecranul principal”.": "Put the game on your screen: tap Share, then “Add to Home Screen”.",
   "Microfonul nu e permis. Permite-l din Configurări, la Safari, apoi Microfon.": "The microphone is not allowed. Allow it in Settings, under Safari, then Microphone.", "Microfonul merge doar din linkul jocului, deschis în Safari.": "The microphone only works from the game's link, opened in Safari.",
+  "Ce voce citește": "Which voice reads", "Doar vocea frumoasă, cu cheie": "Only the nice voice, with a key", "Și vocea robotică, când cea frumoasă nu merge": "Also the robot voice, when the nice one fails", "Fără voce": "No voice", "Se aplică la povești, la quiz și la ghid.": "Used for the stories, the quiz and the guide.", "Vocea robotică e oprită.": "The robot voice is off.",
   "o stea": "1 star"
 }, RX = [
   [/^Runda (\d+)$/, "Round $1"], [/^Dinozaur (\d+)$/, "Dinosaur $1"], [/^⭐ (\d+) · Medalii$/, "⭐ $1 · Medals"], [/^(David|Aaron) · (.+)$/, "$1 · $2"],
