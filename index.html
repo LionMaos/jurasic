@@ -7136,6 +7136,8 @@ function rask(i) {
     rc.bq = performance.now() + [4200, 3e3, 2e3][opt.lvl] * (0.8 + Math.random() * 0.5);
     return;
   }
+  /* cine inca apasa repede "Pas!" sa nu dea un raspuns fara sa vrea */
+  rc.stun[i] = performance.now() + 700;
   const r = rc, e = $("rq" + i), p = document.createElement("p"), d = document.createElement("div");
   e.innerHTML = "";
   p.textContent = "🚧 " + a + (m ? " − " : " + ") + b + " = ?";
@@ -7219,7 +7221,10 @@ function rloop(now) {
   }
   if (rc.st === "run") {
     if (rc.m === "solo") {
-      rc.bot += dt * [2.5, 3.7, 5][opt.lvl] * (0.8 + 0.4 * Math.sin(tn / 700));
+      /* cat copilul se gandeste la intrebare, calculatorul asteapta; la obstacole nici nu fuge prea departe */
+      const sta = !!rc.q[0], dus = rc.ob && rc.p[1] - rc.p[0] > [2, 5, 8][opt.lvl];
+      if (sta) rc.bq += dt * 1e3;
+      else rc.bot += dt * (rc.ob ? [1.9, 3.4, 5] : [2.5, 3.7, 5])[opt.lvl] * (dus ? 0.35 : 1) * (0.8 + 0.4 * Math.sin(tn / 700));
       if (rc.q[1] && tn > rc.bq) rpass(1);
       while (rc.bot >= 1) {
         rc.bot--;
